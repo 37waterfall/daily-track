@@ -3,6 +3,7 @@
 import {
   STORAGE_KEY,
   THEME_KEY,
+  createInitialState,
   createDemoState,
   formatDateStr,
   parseDateStr,
@@ -25,11 +26,11 @@ class Store {
         }
       }
     } catch (err) {
-      console.warn('Failed to parse saved DailyTrack data, loading demo data.', err);
+      console.warn('Failed to parse saved DailyTrack data, loading initial state.', err);
     }
-    const demo = createDemoState();
-    this.persist(demo);
-    return demo;
+    const initial = createInitialState();
+    this.persist(initial);
+    return initial;
   }
 
   normalizeState(data) {
@@ -38,6 +39,7 @@ class Store {
         id: String(h.id || `event_${Date.now()}_${idx}`),
         name: String(h.name || '未命名事件').trim(),
         category: String(h.category || '').trim(),
+        description: String(h.description || '').trim(),
         icon: String(h.icon || '✨'),
         color: /^#[0-9a-fA-F]{3,6}$/.test(h.color || '') ? h.color : '#6366F1',
         mode: h.mode === 'count' ? 'count' : 'boolean',
@@ -139,6 +141,7 @@ class Store {
       id,
       name: payload.name.trim(),
       category: (payload.category || '').trim(),
+      description: (payload.description || '').trim(),
       icon: payload.icon || '✨',
       color: payload.color || '#6366F1',
       mode,
@@ -160,6 +163,7 @@ class Store {
 
     habit.name = payload.name.trim();
     habit.category = (payload.category || '').trim();
+    habit.description = (payload.description || '').trim();
     habit.icon = payload.icon || habit.icon;
     habit.color = payload.color || habit.color;
     habit.mode = payload.mode === 'count' ? 'count' : 'boolean';
@@ -328,13 +332,24 @@ class Store {
     }));
   }
 
-  // ---- Demo Data Control ----
+  // ---- Demo & Records Control ----
+  clearAllRecords() {
+    this.state.records = {};
+    this.state.isDemo = false;
+    this.notify();
+  }
+
   clearDemoAndStartFresh() {
     this.state = {
       habits: [],
       records: {},
       isDemo: false,
     };
+    this.notify();
+  }
+
+  loadDefaultHabitsClean() {
+    this.state = createInitialState();
     this.notify();
   }
 

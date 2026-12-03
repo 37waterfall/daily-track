@@ -1,4 +1,4 @@
-// Constants, Presets & Demo Data Generator
+// Constants, Presets & Default Habit Configuration
 
 export const STORAGE_KEY = 'dailytrack_data_v1';
 export const THEME_KEY = 'dailytrack_theme_v1';
@@ -62,17 +62,15 @@ export function shiftDateStr(baseDateStr, deltaDays) {
 }
 
 /**
- * Generate default demo state matching the PRD specification,
- * anchored to today's date so the 7-day bar, calendar, heatmap, and 30-day trend look rich immediately.
+ * Default curated habits list (clean slate with zero pre-checked records)
  */
-export function createDemoState() {
-  const todayStr = formatDateStr(new Date());
-
-  const habits = [
+export function createDefaultHabits() {
+  return [
     {
       id: 'event_toutiao',
-      name: '今日头条微头条已发布',
+      name: '今日头条微头条',
       category: '内容创作',
+      description: '',
       icon: '📰',
       color: '#EF4444',
       mode: 'count',
@@ -81,139 +79,99 @@ export function createDemoState() {
       order: 1,
     },
     {
-      id: 'event_fanqie',
-      name: '番茄短篇已发布',
+      id: 'event_1796288079627_4tsz',
+      name: '小红书图文日更',
       category: '内容创作',
-      icon: '📖',
-      color: '#F97316',
+      description: '',
+      icon: '📸',
+      color: '#EC4899',
       mode: 'boolean',
       dailyTarget: 1,
       archived: false,
       order: 2,
     },
     {
-      id: 'event_xianyu',
-      name: '闲鱼虚拟资料上传',
-      category: '副业变现',
-      icon: '🐟',
-      color: '#06B6D4',
-      mode: 'count',
-      dailyTarget: 3,
+      id: 'event_fanqie',
+      name: '番茄短篇已发布',
+      category: '内容创作',
+      description: '番茄短故事：2w字以内',
+      icon: '📖',
+      color: '#F97316',
+      mode: 'boolean',
+      dailyTarget: 1,
       archived: false,
       order: 3,
     },
+    {
+      id: 'event_xianyu',
+      name: '闲鱼虚拟资料上传',
+      category: '副业变现',
+      description: '上架虚拟资产、PPT、三视图等',
+      icon: '🐟',
+      color: '#06B6D4',
+      mode: 'boolean',
+      dailyTarget: 1,
+      archived: false,
+      order: 4,
+    },
+    {
+      id: 'event_gongzhonghao',
+      name: '公众号投稿',
+      category: '内容创作',
+      description: '',
+      icon: '✍️',
+      color: '#10B981',
+      mode: 'boolean',
+      dailyTarget: 1,
+      archived: false,
+      order: 5,
+    },
+    {
+      id: 'event_doubao',
+      name: '豆包拆书库',
+      category: '内容创作',
+      description: '',
+      icon: '📚',
+      color: '#6366F1',
+      mode: 'count',
+      dailyTarget: 3,
+      archived: false,
+      order: 6,
+    },
   ];
+}
 
-  const toutiaoNotes = [
-    '发布2条职场话题微头条',
-    '早高峰发1条AI效率技巧 + 晚间复盘心得',
-    '拆解爆款热搜评论，互动破百',
-    '分享副业避坑清单，阅读量 1.2w',
-    '发布3条轻干货微头条，涨粉 48',
-    '更新工具测评微头条，收藏率不错',
-    '结合热点发2条观点短文',
-  ];
+/**
+ * Initial clean state for fresh browsers / GitHub Pages deployment
+ */
+export function createInitialState() {
+  return {
+    habits: createDefaultHabits(),
+    records: {},
+    isDemo: false,
+  };
+}
 
-  const fanqieNotes = [
-    '更新第5章，约2800字',
-    '更新第4章，推进反转剧情，2600字',
-    '更新第3章，打磨开头黄金三章',
-    '更新第2章，人物冲突拉满，3100字',
-    '更新第1章，新脑洞短篇开坑',
-    '完结上一篇甜宠短篇，全文1.1万字',
-    '细纲整理并日更2400字',
-  ];
-
-  const xianyuNotes = [
-    '上架1套PPT模板，还差2套',
-    '上架3套简历模板+自动发货文案优化',
-    '上新小红书运营SOP资料包×3',
-    '优化封面主图并上架2套考研笔记',
-    '上架4套Excel效率表格，出单2笔',
-    '整理公考资料包并上架3个链接',
-    '上新AI提示词合集×3，曝光上升',
-  ];
-
+/**
+ * Optional demo state with simulated check-in history (available on demand)
+ */
+export function createDemoState() {
+  const todayStr = formatDateStr(new Date());
+  const habits = createDefaultHabits();
   const records = {};
 
-  // Seed deterministic realistic history over the past 45 days so both 7-day, 30-day trend, and heatmap shine
-  for (let offset = 44; offset >= 0; offset--) {
+  for (let offset = 29; offset >= 0; offset--) {
     const dateStr = shiftDateStr(todayStr, -offset);
     const dayRec = {};
-
-    if (offset === 0) {
-      // Today: exact PRD sample snapshot!
-      dayRec.event_toutiao = {
-        count: 2,
-        completed: true,
-        note: '发布2条职场话题微头条',
-      };
-      dayRec.event_fanqie = {
-        count: 1,
-        completed: true,
-        note: '更新第5章，约2800字',
-      };
-      dayRec.event_xianyu = {
-        count: 1,
-        completed: false,
-        note: '上架1套PPT模板，还差2套',
-      };
-    } else if (offset <= 6) {
-      // Past 6 days: lively streak and realistic variance
-      const ttCount = offset === 3 ? 3 : 2;
-      dayRec.event_toutiao = {
-        count: ttCount,
-        completed: ttCount >= 2,
-        note: toutiaoNotes[offset % toutiaoNotes.length],
-      };
-
-      // Fanqie: 5-day streak ending today (missed 5 days ago)
-      if (offset !== 5) {
-        dayRec.event_fanqie = {
-          count: 1,
-          completed: true,
-          note: fanqieNotes[offset % fanqieNotes.length],
-        };
-      }
-
-      // Xianyu: varied counts across the week
-      const xyMap = { 1: 3, 2: 3, 3: 2, 4: 4, 5: 3, 6: 0 };
-      const xyCount = xyMap[offset] ?? 3;
-      if (xyCount > 0) {
-        dayRec.event_xianyu = {
-          count: xyCount,
-          completed: xyCount >= 3,
-          note: xianyuNotes[offset % xianyuNotes.length],
-        };
-      }
-    } else {
-      // Days 7..44 ago: deterministic pseudo-random realistic activity
-      const seed = offset * 17 + 7;
-      if (seed % 5 !== 0) {
-        const c = seed % 7 === 0 ? 3 : seed % 4 === 0 ? 1 : 2;
-        dayRec.event_toutiao = {
-          count: c,
-          completed: c >= 2,
-          note: c >= 2 ? toutiaoNotes[offset % toutiaoNotes.length] : '时间较紧，只发了1条',
-        };
-      }
-      if (offset % 3 !== 2) {
-        dayRec.event_fanqie = {
-          count: 1,
-          completed: true,
-          note: offset % 6 === 0 ? fanqieNotes[offset % fanqieNotes.length] : '',
-        };
-      }
-      if (offset % 4 !== 1) {
-        const c = offset % 5 === 0 ? 4 : offset % 3 === 0 ? 2 : 3;
-        dayRec.event_xianyu = {
-          count: c,
-          completed: c >= 3,
-          note: offset % 5 === 0 ? xianyuNotes[offset % xianyuNotes.length] : '',
-        };
-      }
+    if (offset % 4 !== 1) {
+      dayRec.event_toutiao = { count: 2, completed: true, note: '发布2条职场话题微头条' };
     }
-
+    if (offset % 3 !== 2) {
+      dayRec.event_fanqie = { count: 1, completed: true, note: '番茄短故事日更' };
+    }
+    if (offset % 5 !== 0) {
+      dayRec.event_doubao = { count: 3, completed: true, note: '完成3篇拆书稿' };
+    }
     if (Object.keys(dayRec).length > 0) {
       records[dateStr] = dayRec;
     }

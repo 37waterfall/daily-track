@@ -734,6 +734,11 @@ export class UIController {
               <h3 class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white leading-snug break-words">
                 ${escapeHtml(habit.name)}
               </h3>
+              ${
+                habit.description
+                  ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug break-words">${escapeHtml(habit.description)}</p>`
+                  : ''
+              }
               <div class="flex flex-wrap items-center gap-1.5 mt-1">
                 ${
                   habit.category
@@ -1313,6 +1318,7 @@ export class UIController {
     const draft = this.uiState.modal.draft || {
       name: existing?.name || '',
       category: existing?.category || '',
+      description: existing?.description || '',
       icon: existing?.icon || '📰',
       color: existing?.color || THEME_COLORS[0].hex,
       mode: existing?.mode || 'boolean',
@@ -1363,6 +1369,21 @@ export class UIController {
               value="${escapeHtml(draft.name)}"
               placeholder="例如：今日头条微头条已发布、番茄短篇日更..."
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+            />
+          </div>
+
+          <!-- Description -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+              固定说明 / 要求 <span class="text-slate-400 font-normal">（可选，常驻展示在卡片标题下方）</span>
+            </label>
+            <input
+              type="text"
+              name="description"
+              maxlength="80"
+              value="${escapeHtml(draft.description)}"
+              placeholder="例如：番茄短故事：2w字以内、上架虚拟资产/PPT/三视图等"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
             />
           </div>
 
@@ -1718,6 +1739,19 @@ export class UIController {
               data-action="export-csv"
               class="shrink-0 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold"
             >下载 CSV</button>
+          </div>
+
+          <!-- Clear Records Only -->
+          <div class="p-4 rounded-xl border border-rose-200/80 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-semibold text-rose-700 dark:text-rose-300">🧹 清空所有已打卡记录</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">保留所有自定义事件配置与说明，仅清空历史打卡与统计计数</div>
+            </div>
+            <button
+              type="button"
+              data-action="confirm-clear-records"
+              class="shrink-0 px-3.5 py-2 rounded-xl border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-300 text-xs font-semibold"
+            >清空记录</button>
           </div>
         </div>
       </div>
@@ -2102,6 +2136,22 @@ export class UIController {
         break;
       }
 
+      case 'confirm-clear-records':
+        this.setUI({
+          modal: {
+            type: 'confirm',
+            title: '清空全部已打卡记录？',
+            message: '所有自定义事件名称、排序、颜色和说明都会保留，仅清空历史打卡记录与统计数据（建议先下载 JSON 备份）。',
+            confirmText: '确认清空记录',
+            danger: true,
+            onConfirm: () => {
+              this.store.clearAllRecords();
+              showToast('已清空全部已打卡记录，事件配置已完整保留', 'success');
+            },
+          },
+        });
+        break;
+
       case 'clear-demo':
         this.setUI({
           modal: {
@@ -2263,6 +2313,7 @@ export class UIController {
     const payload = {
       name: form.querySelector('input[name="name"]').value.trim(),
       category: form.querySelector('input[name="category"]').value.trim(),
+      description: form.querySelector('input[name="description"]')?.value.trim() || '',
       icon: form.querySelector('input[name="icon"]').value.trim() || '✨',
       color: form.querySelector('input[name="color"]').value || '#6366F1',
       mode: form.querySelector('input[name="mode"]').value || 'boolean',
