@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DailyTrack · 多平台内容与任务打卡看板</title>
+  <meta name="description" content="极简高效的多事件每日打卡与分发追踪系统，支持自定义事件、历史补卡、热力图统计与数据备份。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23111827'/><text y='.9em' x='50%' text-anchor='middle' font-size='64'>⚡</text></svg>" />
+  <script>
+    // Apply theme before paint to prevent flash
+    (function () {
+      try {
+        const saved = localStorage.getItem('dailytrack_theme_v1');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: [
+                '"Inter"',
+                '"PingFang SC"',
+                '"Hiragino Sans GB"',
+                '"Microsoft YaHei"',
+                'system-ui',
+                '-apple-system',
+                'sans-serif',
+              ],
+            },
+            boxShadow: {
+              bento: '0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03)',
+              'bento-hover': '0 4px 12px rgba(15, 23, 42, 0.06), 0 12px 24px rgba(15, 23, 42, 0.05)',
+            },
+          },
+        },
+      };
+    }
+  </script>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 dark:bg-[#0B0F19] dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-indigo-500/20">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Rendered dynamically by js/app.js -->
+    <div class="flex-1 flex items-center justify-center p-8 text-slate-400 text-sm">
+      正在加载 DailyTrack...
+    </div>
+  </div>
+
+  <!-- Global Floating Tooltip (Heatmap & Charts) -->
+  <div
+    id="global-tooltip"
+    class="fixed z-[100] pointer-events-none opacity-0 transition-opacity duration-150 max-w-xs"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Modal Container -->
+  <div id="modal-root"></div>
+
+  <!-- Toast Container -->
+  <div
+    id="toast-root"
+    class="fixed bottom-5 right-5 z-[110] flex flex-col gap-2 pointer-events-none max-w-[calc(100vw-2.5rem)]"
+  ></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
